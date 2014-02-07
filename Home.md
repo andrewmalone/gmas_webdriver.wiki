@@ -16,4 +16,5 @@ link to page object index will go here.
 * Basic anatomy of a page object
 * Base page object
 * Elements
+    * Defining a mapping for an element
 * Other stuff (?)
