@@ -84,8 +84,7 @@ accounts = [
 ]
 for segment, account in accounts:
     p = p.goto_url(SCR0560.url(segment, account))
-    print segment, account
-    p.compare(formats)
+    p.compare()
 ````
 
 ## Working with data formats
@@ -128,9 +127,42 @@ p.compare(formats=formats)
 
 ## Output
 
-Currently the comparison output prints to stdout with simple True/False for whether the fields are equal.
+The wrapper class keeps an internal log of the results from each call to `compare()`. To save this to a csv file, call the `write_log()` method - you can optionally pass in a filename. By default, the csv will be saved in the same folder as the calling script.
 
-Better output and reporting need to be developed.
+Here's a full example for SCR_0560 that will add a unique timestamp to the end of the file (and close the opened browsers):
+
+````
+import gmas_webdriver
+from gmas_webdriver.pages.SCR0560 import SCR0560
+from gmas_webdriver.scripts.compare_convert import wrapper
+import datetime
+
+
+p1 = gmas_webdriver.init("Chrome", "gdev", True, position="left")
+p2 = gmas_webdriver.init("Chrome", "gsand", True, position="right")
+p = wrapper(p1, p2)
+accounts = [
+    (205086, 12766),
+    (10822843, 5145331),
+    (9613117, 5103438),
+]
+formats = {
+    "rate_rows.date": "date",
+    "rate_rows.rate": "percent",
+    "history_rows.date": "date",
+    "history_rows.rate": "percent",
+    "history_rows.gl_date": "date"
+}
+for segment, account in accounts:
+    p = p.goto_url(SCR0560.url(segment, account))
+    p.compare(formats)
+
+timestamp = datetime.datetime.now().strftime("%Y%m%d%I%M%S")
+filename = "SCR0560 {}.csv".format(timestamp)
+
+p.write_log(filename=filename)
+p.quit()
+````
 
 
 
